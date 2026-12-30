@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache,no-store,must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0e2338">
+<title>空まで、もう一本</title><meta name="description" content="ふんわり飛んで、回って、つかむ。スノーボードのジャンプの3Dゲーム">
+<meta property="og:title" content="空まで、もう一本"><meta property="og:description" content="ふんわり飛んで、回って、つかむ。スノーボードのジャンプの3Dゲーム"><meta property="og:image" content="https://sorafjah.github.io/snowboards/ogp.jpg?v=20261230a">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261230a"></head>
+<body>
+<!-- build 2026-12-30a -->
+<canvas id="cv"></canvas>
+<div id="load">雪を ならしています…</div>
+<div id="hud"><div id="tot"><b id="pt">0</b><small>点</small></div><div id="dots"><i></i><i></i><i></i></div></div>
+<div id="live"><b id="ln"></b><span id="lg"></span></div>
+<div id="pop"><b id="pn"></b><span id="ps"></span><em id="pp"></em></div>
+<div id="say"></div><div id="vt"></div>
+<div id="stick"><svg viewBox="0 0 100 100"><path d="M50 9l7 8H43zM50 91l7-8H43zM9 50l8-7v14zM91 50l-8-7v14z"/></svg><div id="knob"></div></div>
+<div id="btns"><button id="g0" class="gb" aria-label="インディ">インディ</button><button id="g1" class="gb" aria-label="メソッド">メソッド</button><button id="g2" class="gb" aria-label="テール">テール</button>
+<button id="main" aria-label="ジャンプ"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/></svg><span id="mt">ジャンプ</span></button></div>
+<div id="tools"><button id="bV" aria-label="視点を切り替える"><svg viewBox="0 0 24 24"><path d="M3 7h11v10H3zM14 11l7-4v10l-7-4z"/></svg><span id="vn">うしろ</span></button>
+<button id="bR" aria-label="最初から"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.2-5.1M7.5 2.8v4.4h4.4"/></svg></button>
+<button id="bS" aria-label="音"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.500V5.500L7.5 9.500z"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
+<button id="bQ" aria-label="遊び方">？</button></div>
+<div id="res"><div class="in"><div id="tag"></div><div id="sum"></div><div id="rows"></div><div id="tip"></div><button id="again">もう一本</button><div id="best"></div></div></div>
+<div id="help"><div class="in scroll">
+  <h1>空まで、もう一本</h1><p class="sub"><ruby>飛<rt>と</rt></ruby>んで、<ruby>回<rt>まわ</rt></ruby>って、つかむ。スノーボードの 3<ruby>連<rt>れん</rt></ruby>ジャンプ</p>
+  <div class="cards">
+   <div class="c"><svg viewBox="0 0 120 84"><path class="snow" d="M0 50L74 58Q92 58 100 34L104 34V84H0z"/><path class="blue" d="M96.500 45L100 34H104"/><g transform="translate(54 53) rotate(6)"><path class="bd" d="M-17 0Q-20 0-22-3M-17 0H17Q20 0 22-3"/><path class="man" d="M-9-2L-11-10L-2-13L9-10L9-2M-2-13L2-24M2-22L-10-20M2-22L14-20"/><circle class="hd" cx="4" cy="-30" r="4.800"/></g><path class="ar" d="M70 40Q88 40 95 20M90 23L95.500 18.500L98 25"/></svg><h2>1</h2><h3>ジャンプ</h3><p><ruby>右<rt>みぎ</rt></ruby>の ボタンを <ruby>押<rt>お</rt></ruby>して、<br><ruby>台<rt>だい</rt></ruby>の <ruby>先<rt>さき</rt></ruby>で はなす</p></div>
+   <div class="c"><svg viewBox="0 0 120 84"><g transform="translate(42 47)"><circle class="st" r="24"/><circle class="kb" cx="11" cy="0" r="10"/><path class="tr" d="M0-20l5 5h-10zM0 20l5-5h-10zM-20 0l5-5v10zM20 0"/></g><g class="arw"><path class="ar" d="M80 24A14 6 0 1 0 106 24M101.500 27L106.500 22.500L110 28"/><path class="ar" d="M86 70A11 11 0 1 1 100 71M104.500 66L99 71.500L106 74"/></g></svg><h2>2</h2><h3>まわる</h3><p><ruby>左<rt>ひだり</rt></ruby>の スティック<br>←→ ヨコ　↑↓ <ruby>宙<rt>ちゅう</rt></ruby>がえり</p></div>
+   <div class="c"><svg viewBox="0 0 120 84"><g transform="translate(50 44) rotate(-14)"><path class="bd" d="M-19 12Q-22 12-25 8M-19 12H19Q22 12 25 8"/><path class="man" d="M-10 9L-15-2L-1-5L13-2L10 9M-1-5L-6-18M-6-17L-20-26M-6-17L4-3L3 10"/><circle class="hd" cx="-9" cy="-25" r="4.800"/></g><g transform="translate(98 40)"><circle class="gbt" cy="-19" r="9"/><circle class="gbt on" cx="-14" cy="2" r="9"/><circle class="gbt" cx="0" cy="22" r="9"/></g></svg><h2>3</h2><h3>つかむ</h3><p>3つの <ruby>小<rt>ちい</rt></ruby>さな ボタン<br><ruby>長<rt>なが</rt></ruby>く <ruby>押<rt>お</rt></ruby>すほど <ruby>高得点<rt>こうとくてん</rt></ruby></p></div>
+   <div class="c"><svg viewBox="0 0 120 84"><path class="snow" d="M0 34L120 76V84H0z"/><g transform="translate(46 47) rotate(19)"><path class="bd" d="M-19 0Q-22 0-25-4M-19 0H19Q22 0 25-4"/><path class="man" d="M-10-2L-13-9L-3-10L11-9L10-2M-3-10L2-22M2-20L-13-24M2-20L17-22"/><circle class="hd" cx="4" cy="-28" r="4.800"/></g><path class="puff" d="M12 40q-4-12 5-12q2-9 11-5q6 1 4 8"/><g transform="translate(97 28)"><circle class="gbt on" r="14"/><circle class="rg" r="20"/></g></svg><h2>4</h2><h3>ちゃくち</h3><p><ruby>光<rt>ひか</rt></ruby>ったら <ruby>押<rt>お</rt></ruby>す<br><ruby>向<rt>む</rt></ruby>きは <ruby>自動<rt>じどう</rt></ruby>で そろう</p></div>
+  </div>
+  <button id="go">はじめる</button>
+  <p class="pc">パソコン：スペース（ジャンプ・<ruby>着地<rt>ちゃくち</rt></ruby>）　←→↑↓（<ruby>回<rt>まわ</rt></ruby>る）　Z X C（つかむ）　V（<ruby>視点<rt>してん</rt></ruby>）　R（<ruby>最初<rt>さいしょ</rt></ruby>から）</p>
+  <p class="nt"><ruby>転<rt>ころ</rt></ruby>んでも だいじょうぶ。<ruby>雪玉<rt>ゆきだま</rt></ruby>に なって、すぐ <ruby>起<rt>お</rt></ruby>きます</p>
+</div></div>
+<div id="turn"><svg viewBox="0 0 80 80"><rect x="26" y="8" width="28" height="50" rx="5"/><path d="M12 56a30 30 0 0 0 22 14M34 70l-7-5M34 70l-8 3"/></svg><p><ruby>横向<rt>よこむ</rt></ruby>きに してください</p></div>
+<div id="ver"></div>
+<script type="module" src="js/main.js?v=20261230a"></script>
+</body></html>
