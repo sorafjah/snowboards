@@ -1,5 +1,5 @@
 // 雪煙・舞う雪・シュプール
-import {T,U,ATMOS} from './gfx.js?v=20261230a';
+import {T,U,ATMOS} from './gfx.js?v=20261231a';
 export class Snow{
   constructor(S,n=900){this.n=n;this.i=0;const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);
     this.A=new T.InstancedBufferAttribute(new Float32Array(n*4),4);this.B=new T.InstancedBufferAttribute(new Float32Array(n*4),4);for(const a of[this.A,this.B])a.setUsage(T.DynamicDrawUsage);g.setAttribute('aP',this.A);g.setAttribute('aQ',this.B);

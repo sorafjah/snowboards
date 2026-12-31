@@ -1,7 +1,7 @@
 // 遊びの中身。画面なしで動く（node で試算できる）
-import {CFG} from './cfg.js?v=20261230a';
-import {clamp,lerp,smooth} from './course.js?v=20261230a';
-import {judge,GRABS} from './tricks.js?v=20261230a';
+import {CFG} from './cfg.js?v=20261231a';
+import {clamp,lerp,smooth} from './course.js?v=20261231a';
+import {judge,GRABS} from './tricks.js?v=20261231a';
 const near=(a,m)=>Math.round(a/m)*m;
 export class Sim{
   constructor(course){this.c=course;this.reset()}

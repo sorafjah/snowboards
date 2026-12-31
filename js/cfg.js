@@ -1,5 +1,5 @@
 // ちょうせいち（速さ・大きさ・難しさは ぜんぶ ここ）
-export const VERSION='v2026-12-30a';
+export const VERSION='v2026-12-31a';
 export const CFG={
   g:9.8,
   ride:{push:.80,mu:.03,drag:.0016,hold:.9,carve:.62,carveK:3.4,back:.11,width:9},

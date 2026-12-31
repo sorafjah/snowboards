@@ -1,5 +1,5 @@
 // 技の名前と点数。node だけでも動く
-import {clamp} from './course.js?v=20261230a';
+import {clamp} from './course.js?v=20261231a';
 export const GRABS=[{id:'indy',name:'インディ'},{id:'method',name:'メソッド'},{id:'tail',name:'テール'}];
 const ZEN=['','ダブル','トリプル','クワッド'];
 // spin=度（＋が右まわり） flip=度（＋がバックフリップ） grabs=[秒,秒,秒] order=つかんだ順 sw=逆向きで ふみきった

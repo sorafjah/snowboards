@@ -1,6 +1,6 @@
 // 舞台：空・山・雲の海・コースの雪・ジャンプ台・森・リフト・お客さん
-import {T,U,ATMOS,SUNCOL,snowMat,makeNoise,mul,Geo,M,SH} from './gfx.js?v=20261230a';
-import {clamp,lerp,smooth} from './course.js?v=20261230a';
+import {T,U,ATMOS,SUNCOL,snowMat,makeNoise,mul,Geo,M,SH} from './gfx.js?v=20261231a';
+import {clamp,lerp,smooth} from './course.js?v=20261231a';
 export const LANE=12;let C=null,NZ=null;
 const nz=(x,z)=>{const n=NZ.n,u=((x%n)+n)%n,v=((z%n)+n)%n,i=u|0,j=v|0,s=u-i,t=v-j,g=(a,b)=>NZ.h[(b%n)*n+a%n];return lerp(lerp(g(i,j),g(i+1,j),s),lerp(g(i,j+1),g(i+1,j+1),s),t)-1.25};
 export function ground(x,z){const az=Math.abs(z);let y=C.y(x);const w=LANE+smooth(560,620,x)*9,out=smooth(w-.5,w+14,az);

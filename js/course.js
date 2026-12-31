@@ -1,7 +1,7 @@
 // コースの かたち。node だけでも動く
 // コースを足すとき：COURSES に1つ足す。kind:'jump' は build() が作る。
 // ハーフパイプなど別の形は、同じ中身（y, th, ground, surf, jumps, lipAt, stopX, endX）を返す作り手を MAKERS に足せばよい。
-import {CFG} from './cfg.js?v=20261230a';
+import {CFG} from './cfg.js?v=20261231a';
 const D=Math.PI/180;
 export const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x;
 export const lerp=(a,b,t)=>a+(b-a)*t;

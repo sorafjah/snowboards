@@ -1,11 +1,11 @@
-import {T,U} from './gfx.js?v=20261230a';
-import {CFG,VERSION} from './cfg.js?v=20261230a';
-import {build,clamp,lerp,smooth} from './course.js?v=20261230a';
-import {Sim,GRABS} from './sim.js?v=20261230a';
-import {makeStage,ground,solid} from './stage.js?v=20261230a';
-import {Rider,CHARS} from './rider.js?v=20261230a';
-import {Snow,Flakes,Trail} from './fx.js?v=20261230a';
-import {Sound} from './audio.js?v=20261230a';
+import {T,U} from './gfx.js?v=20261231a';
+import {CFG,VERSION} from './cfg.js?v=20261231a';
+import {build,clamp,lerp,smooth} from './course.js?v=20261231a';
+import {Sim,GRABS} from './sim.js?v=20261231a';
+import {makeStage,ground,solid} from './stage.js?v=20261231a';
+import {Rider,CHARS,loadChar} from './rider.js?v=20261231a';
+import {Snow,Flakes,Trail} from './fx.js?v=20261231a';
+import {Sound} from './audio.js?v=20261231a';
 const $=q=>document.querySelector(q),QS=new URLSearchParams(location.search),small=Math.min(screen.width,screen.height)<600;
 const Q=QS.has('q')?+QS.get('q'):(matchMedia('(pointer:fine)').matches?2:1);
 const R=new T.WebGLRenderer({canvas:$('#cv'),antialias:true,powerPreference:'high-performance'});
@@ -13,12 +13,14 @@ R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.80;R.shadowMap.enab
 let pr=Math.min(devicePixelRatio||1,Q>1?2:small?2:1.6);
 const cam=new T.PerspectiveCamera(60,1,.08,9000),course=build('line3');
 await(document.fonts?Promise.race([document.fonts.load('bold 40px "BIZ UDPGothic"'),new Promise(r=>setTimeout(r,1200))]):0);
-const st=makeStage(R,course,Q),S=st.S,man=new Rider(CHARS.sora);S.add(man.g);
+const st=makeStage(R,course,Q),S=st.S,man=new Rider();S.add(man.g);
+const IDS=Object.keys(CHARS);let who=IDS.includes(QS.get('c'))?QS.get('c'):'jersey',wait='';
+try{man.use(who,await loadChar(who))}catch(e){console.error(e);$('#load').innerHTML='うまく 読みこめませんでした。<br>もう一度 開いてください';throw e}
 const snow=new Snow(S,Q>1?1500:1000),flakes=new Flakes(S,Q>1?460:300),trails=[0,1,2,3].map(()=>new Trail(S,460)),snd=new Sound(),sim=new Sim(course);
 // 雪玉
 const ball=new T.Mesh(new T.SphereGeometry(1,40,26),new T.MeshStandardMaterial({color:'#f2f6fc',roughness:.95}));{const p=ball.geometry.attributes.position,v=new T.Vector3;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const k=1+.06*Math.sin(v.x*5+1)*Math.sin(v.y*6)*Math.sin(v.z*5+2)+.03*Math.sin(v.x*13)*Math.sin(v.z*12+v.y*9);p.setXYZ(i,v.x*k,v.y*k,v.z*k)}ball.geometry.computeVertexNormals()}
 ball.castShadow=true;ball.visible=false;S.add(ball);
-const cap=new T.Mesh(new T.SphereGeometry(.13,18,10,0,6.3,0,1.35),new T.MeshStandardMaterial({color:'#f6f9ff',roughness:.95}));cap.position.set(.01,.162,0);cap.visible=false;man.head.add(cap);
+const cap=new T.Mesh(new T.SphereGeometry(.13,18,10,0,6.3,0,1.35),new T.MeshStandardMaterial({color:'#f6f9ff',roughness:.95}));cap.visible=false;man.head.add(cap);
 // 真下の かげ（高さの目安）
 const blob=new T.Mesh(new T.PlaneGeometry(2,2).rotateX(-Math.PI/2),new T.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3,uniforms:{a:{value:0}},vertexShader:'varying vec2 v;void main(){v=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 v;uniform float a;void main(){float r=length(v);gl_FragColor=vec4(.05,.16,.36,a*smoothstep(1.,.35,r));}'}));blob.renderOrder=3;S.add(blob);
 const VIEWS=['うしろ','前から','よこ','自分'];let view=0,shown=false,paused=true,best=0,runs=0,scale=1,slowT=0,slowS=1,frames=0,T0=0,seenTricks=new Set;
@@ -46,7 +48,7 @@ for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{const k=ptr.g
 const K={},GK={z:0,x:1,c:2,Z:0,X:1,C:2};
 addEventListener('keydown',e=>{const k=e.key;if([' ','Enter'].includes(k)||k.startsWith('Arrow'))e.preventDefault();if(e.repeat)return;K[k]=1;snd.init();
   if(k===' '||k==='Enter'){if(paused)start();else if(shown){if(performance.now()-shownAt>500)again()}else sim.press();return}
-  if(k in GK&&live())sim.grabOn(GK[k]);if(k==='v'||k==='V')nextView();if((k==='r'||k==='R')&&!paused)again();if(k==='m')$('#bS').click()});
+  if(k in GK&&live())sim.grabOn(GK[k]);if(k==='v'||k==='V')nextView();if((k==='r'||k==='R')&&!paused)again();if(k==='m')$('#bS').click();if(k>='1'&&k<='4'&&(paused||shown))pick(IDS[k-1])});
 addEventListener('keyup',e=>{K[e.key]=0;if(e.key===' '||e.key==='Enter')sim.release();if(e.key in GK&&sim.grab===GK[e.key])sim.grabOff()});
 let kx=0,ky=0;
 function inputs(dt){if(api.auto)return;if(sk){sim.steer(sk.v[0],sk.v[1]);return}
@@ -59,6 +61,11 @@ function nextView(){view=(view+1)%4;camCut=true;$('#vn').textContent=VIEWS[view]
 $('#bV').onclick=e=>{nextView();e.currentTarget.blur()};$('#bQ').onclick=e=>{e.currentTarget.blur();paused=true;snd.hush(true);$('#help').classList.add('on')};
 $('#bS').onclick=e=>{snd.init();snd.set(!snd.on);const b=$('#bS');b.classList.toggle('off',!snd.on);b.blur()};
 $('#bR').onclick=e=>{e.currentTarget.blur();again()};
+// キャラえらび（はじめの画面と 結果の画面。読みこみずみなら すぐ替わる）
+function pick(id){snd.play('tap');wait=id;mark();loadChar(id).then(d=>{if(wait!==id)return;who=id;wait='';if(man.id!==id){man.use(id,d);man.solve({});man.g.updateMatrixWorld(true)}mark()}).catch(()=>{if(wait===id)wait='';mark()})}
+function mark(){for(const b of document.querySelectorAll('.who button')){const on=b.dataset.c===(wait||who);b.classList.toggle('on',on);b.classList.toggle('wait',b.dataset.c===wait&&!!wait);b.setAttribute('aria-pressed',on)}}
+for(const e of document.querySelectorAll('.who')){e.innerHTML=IDS.map(i=>`<button data-c="${i}" aria-label="${CHARS[i].name}"><img src="img/${i}.webp?v=20261231a" alt="" draggable="false"><span>${CHARS[i].label||CHARS[i].name}</span></button>`).join('');e.addEventListener('click',v=>{const b=v.target.closest('button');if(b){snd.init();pick(b.dataset.c);b.blur()}})}
+mark();
 function start(){snd.init();snd.hush(false);snd.play('tap');$('#help').classList.remove('on');paused=false;last=0;document.body.classList.add('play');document.activeElement&&document.activeElement.blur()}
 $('#go').onclick=start;$('#again').onclick=()=>again();let shownAt=0;
 function again(){Lt.length=0;snd.play('tap');shown=false;document.body.classList.remove('shown');$('#res').classList.remove('on');sim.reset();man.root.visible=true;man.pose('gate',1);man.gw=[0,0,0];ball.visible=false;cap.visible=false;snow.clear();trails.forEach(t=>t.clear());tr=0;lastTr=null;camCut=true;cutId='';said='';popT=0;$('#pop').className='';U.cheer.value=0;cheerT=0;slowT=0;scale=1;dip=dipV=shake=0;gate0=T0;shownPts=0;fallYaw=0;bYaw=0;endA=.05;drawDots()}
@@ -122,7 +129,7 @@ function pose(dt){const p=sim.phase,o={};let t='ride',k=8,lean=0,off=1;pos.set(s
     const fl=smooth(.3,1,a);o.arm=Math.sin(T0*2.6)*.28*fl*(1-Math.abs(s));o.dy=Math.sin(T0*1.9)*.02*fl;
     gp=lerp(sim.jump.th*.8,course.th(sim.x),smooth(.15,1,a/sim.T));if(a/sim.T<.75)gp=lerp(sim.jump.th*.8,-.18,smooth(0,.5,a/sim.T));else gp=lerp(-.18,course.th(sim.jump.lip+sim.jump.d[1]*.9),smooth(.75,.98,a/sim.T));man.fl=.55+.35*clamp(sim.v/28)}
   else if(p==='fall'){t='ball';k=16;gp=-sim.spin}
-  else{t=sim.log.some(r=>!r.fell)&&sim.log.reduce((s,r)=>s+r.pts,0)>=900?'end':'end0';k=5;yk=-1;o.look=Math.sin(T0*.8)*.06;o.dy=Math.sin(T0*2)*.008;if(t==='end')o.arm=Math.sin(T0*6)*.22*Math.exp(-Math.max(0,sim.pt-1));man.fl=.08}
+  else{t=sim.log.some(r=>!r.fell)&&sim.log.reduce((s,r)=>s+r.pts,0)>=900?CHARS[man.id].end:'end0';k=5;yk=-1;o.look=Math.sin(T0*.8)*.06;o.dy=Math.sin(T0*2)*.008;if(t==='endFist'||t==='endWave')o.arm=Math.sin(T0*6)*.3*Math.exp(-Math.max(0,sim.pt-1.5)*.7);man.fl=.08}
   man.pose(t,1-Math.exp(-dt*k));for(let i=0;i<3;i++)man.gw[i]+=((sim.grab===i&&sim.gt>.06?1:0)-man.gw[i])*(1-Math.exp(-dt*(sim.grab===i?11:13)));
   // yk=-1 で カメラのほう（坂の下）を向く
   bYaw+=(yk*(sim.sw?-90:90)-bYaw)*(1-Math.exp(-dt*(p==='gate'?99:9)));
@@ -131,7 +138,7 @@ function pose(dt){const p=sim.phase,o={};let t='ride',k=8,lean=0,off=1;pos.set(s
   man.g.quaternion.copy(Qt);man.g.position.copy(pos);man.solve(o);
   if(p==='air'){const a=tv.copy(COM).applyQuaternion(q1);man.g.position.add(a);man.g.position.sub(a.copy(COM).applyQuaternion(Qt))}
   if(rolling){const r=.35+sim.ball*.6;const c=V(0,.55,0).applyQuaternion(Qt);man.g.position.set(pos.x-c.x,pos.y+r*.9-c.y,pos.z-c.z);ball.visible=true;ball.position.set(pos.x,pos.y+r*.85,pos.z);ball.scale.setScalar(r*smooth(0,.10,sim.ball));ball.rotation.z=-sim.spin}else ball.visible=false;
-  cap.visible=sim.snowy>.05;cap.scale.setScalar(.6+.4*Math.min(1,sim.snowy*2));man.g.updateMatrixWorld(true)}
+  cap.position.set(man.capAt[0],man.capAt[1],0);cap.visible=sim.snowy>.05;cap.scale.setScalar(.6+.4*Math.min(1,sim.snowy*2));man.g.updateMatrixWorld(true)}
 // ---------- カメラ
 function camera(dt){const p=sim.phase,v=sim.v;U.pov.value=0;let k=10,f=58,id=view+'';const P=V(0,0,0),L=V(0,0,0),body=V(pos.x,pos.y+.85,pos.z);
   const ending=p==='stop'||p==='done'||p==='ride'&&sim.brake>.35;let vw=view;if(vw===3&&(p==='gate'||p==='fall'||ending))vw=0;
@@ -146,7 +153,7 @@ function camera(dt){const p=sim.phase,v=sim.v;U.pov.value=0;let k=10,f=58,id=vie
   else if(vw===2){if(ending){P.set(pos.x+3,0,pos.z+4.6);P.y=ground(P.x,P.z)+1.3;L.copy(body);f=44;k=4}
     else{const u=p==='air'&&!sim.hop?Math.sin(Math.PI*clamp(sim.airT/sim.T)):0;P.set(pos.x+lerp(2.4,3.6,u),pos.y+lerp(1.3,-1.2-sim.ji*.8,u)+2.4*Math.tan(sim.th)*(1-u)*.8,lerp(6.2,8.2,u));P.y=Math.max(P.y,solid(P.x,P.z)+.8);L.copy(body);f=lerp(54,46,u);k=10}}
   else{U.pov.value=1;const e=man.eye.clone().applyMatrix4(man.root.matrixWorld);const w=p==='air'?.0:0;P.copy(e);const d=p==='air'?V(1,lerp(-.1,-.62,smooth(.1,.8,sim.airT/sim.T)),0):V(1,Math.tan(sim.th)*.8-.12,sim.head);L.copy(P).add(d.multiplyScalar(10));
-    if(p==='air'&&!sim.hop){const f1=sim.flip*Math.PI/180*1,y1=-(sim.yaw-sim.y0)*Math.PI/180;const D=V(1,-.25,0).applyAxisAngle(UP,y1).applyAxisAngle(AZ,f1).applyAxisAngle(AZ,pitch*.6);L.copy(P).addScaledVector(D,10)}f=lerp(76,86,clamp(v/27));k=99}
+    if(p==='air'&&!sim.hop){const f1=sim.flip*Math.PI/180*1,y1=-(sim.yaw-sim.y0)*Math.PI/180;const D=V(1,-.25,0).applyAxisAngle(UP,y1).applyAxisAngle(AZ,f1).applyAxisAngle(AZ,pitch*.6);L.copy(P).addScaledVector(D,10)}{const g=L.clone().sub(P).normalize(),u=V(0,1,0).applyQuaternion(Qt);const s=g.multiplyScalar(.30).addScaledVector(u,.10);P.add(s);L.add(s)}f=lerp(76,86,clamp(v/27));k=99}
   cutId=id;
   if(camCut){cp.copy(P);ct.copy(L);fov=f;camCut=false}else{const m=tv.copy(pos).sub(pv);if(m.length()<8){cp.add(m);ct.add(m)}const e=1-Math.exp(-dt*k);cp.lerp(P,e);ct.lerp(L,e);fov+=(f-fov)*(1-Math.exp(-dt*3.5))}
   pv.copy(pos);dipV+=(-dip*140-dipV*13)*dt;dip+=dipV*dt;shake=Math.max(0,shake-dt*1.3);const sh=shake*shake*.35;
@@ -154,9 +161,9 @@ function camera(dt){const p=sim.phase,v=sim.v;U.pov.value=0;let k=10,f=58,id=vie
   cam.up.set(0,1,0);if(vw===0)cam.up.set(0,1,sim.phase==='ride'?sim.lean*.14:0);if(vw===3&&p==='air'&&!sim.hop){cam.up.set(0,1,0).applyAxisAngle(AZ,sim.flip*Math.PI/180)}
   cam.lookAt(ct);
   // 結果を出しているときは、人が右がわに 見えるように ずらす
-  const tx=shown&&cam.aspect>1.2?-.16:0;shX+=(tx-shX)*(1-Math.exp(-dt*4));
-  let ff=fov;if(cam.aspect<1.2)ff=Math.min(88,2*Math.atan(Math.tan(fov*Math.PI/360)*Math.min(1.5,1.25/cam.aspect))*57.3);cam.fov=ff;if(Math.abs(shX)>.002)cam.setViewOffset(innerWidth,innerHeight,shX*innerWidth,0,innerWidth,innerHeight);else if(cam.view)cam.clearViewOffset();cam.updateProjectionMatrix()}
-let shX=0,endA=.05;const pitchCam=0;
+  const tx=shown&&cam.aspect>1.2?-.16:0;const ty=shown?cam.aspect<=1.2?.17:innerHeight<420?.067:.032:0;shY+=(ty-shY)*(1-Math.exp(-dt*4));shX+=(tx-shX)*(1-Math.exp(-dt*4));
+  let ff=fov;if(cam.aspect<1.2)ff=Math.min(88,2*Math.atan(Math.tan(fov*Math.PI/360)*Math.min(1.5,1.25/cam.aspect))*57.3);cam.fov=ff;if(Math.abs(shX)+shY>.002)cam.setViewOffset(innerWidth,innerHeight,shX*innerWidth,shY*innerHeight,innerWidth,innerHeight);else if(cam.view)cam.clearViewOffset();cam.updateProjectionMatrix()}
+let shX=0,shY=0,endA=.05;const pitchCam=0;
 // ---------- 表示
 let mState='',lnS='',lgS='';const mt=$('#mt'),mb=$('#main'),ring=$('#main circle');
 function hud(dt){const p=sim.phase,a=p==='air'&&!sim.hop,B=document.body.classList;B.toggle('air',a&&sim.prep===null&&sim.airT>.05);
@@ -197,9 +204,11 @@ function loop(t){requestAnimationFrame(loop);if(manual)return;const raw=last?(t-
   R.render(S,cam);frames++;
   // おそい端末では 解像度を下げる
   if(on&&raw<.25){acc+=raw;cnt++;if(acc>1.6){const f=cnt/acc;if(f<48&&pr>.75){pr=Math.max(.75,pr*.86);resize()}acc=cnt=0}}}
-const api={auto:false,manual(b=true){manual=b;last=0},start,again,tick(n=1,dt=1/60){for(let i=0;i<n;i++)stepAll(dt);frames++},draw(){R.render(S,cam)},view(i){view=i;camCut=true;$('#vn').textContent=VIEWS[i]},press:mainDown,release:()=>sim.release(),steer:(x,y)=>sim.steer(x,y),grab:i=>i<0?sim.grabOff():sim.grabOn(i),
+const api={auto:false,manual(b=true){manual=b;last=0},start,again,pick:async id=>{const d=await loadChar(id);who=id;man.use(id,d);mark()},tick(n=1,dt=1/60){for(let i=0;i<n;i++)stepAll(dt);frames++},draw(){R.render(S,cam)},view(i){view=i;camCut=true;$('#vn').textContent=VIEWS[i]},press:mainDown,release:()=>sim.release(),steer:(x,y)=>sim.steer(x,y),grab:i=>i<0?sim.grabOff():sim.grabOn(i),
   get(){return{phase:sim.phase,hop:sim.hop,x:sim.x,y:sim.y,z:sim.z,v:sim.v,h:sim.h,left:sim.left,ttc:sim.ttc,airT:sim.airT,T:sim.T,ji:sim.ji,yaw:sim.yaw,flip:sim.flip,grab:sim.grab,prep:sim.prep,log:sim.log,result:sim.result,shown}},info:()=>({...R.info.render,pr})};
 stepAll(1/60);camCut=true;stepAll(1/60);drawDots();
 $('#ver').textContent=VERSION;$('#load').remove();$('#help').classList.add('on');
 window.__game={get state(){return sim},sim,cam,man,scene:S,R,snow,snd,CFG,course,entities:[man],get frames(){return frames},api};
 requestAnimationFrame(loop);
+// のこりの3人は うしろで じゅんに読みこむ
+(async()=>{for(const i of IDS)await loadChar(i).catch(()=>0)})();

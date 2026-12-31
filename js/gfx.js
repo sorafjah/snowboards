@@ -1,6 +1,6 @@
 // 空気・光・雪の見た目（全部の素材で共通の空気の色を使う）
-import * as T from './three.js?v=20261230a';
-import {build,COURSES} from './course.js?v=20261230a';
+import * as T from './three.js?v=20261231a';
+import {build,COURSES} from './course.js?v=20261231a';
 export {T};
 const FY=build('line3').y(690); // ふもとの高さ（もやの こさに使う）
 export const U={time:{value:0},sun:{value:new T.Vector3(.66,.44,-.61).normalize()},cheer:{value:0},noise:{value:null},shade:{value:null},pov:{value:0}};
